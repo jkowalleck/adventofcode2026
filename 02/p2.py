@@ -4,7 +4,7 @@ with open('input.txt') as f:
 order = 'roygbv'
 prio = 'rvbgyo'
 
-from itertools import product, combinations, pairwise
+from itertools import product, pairwise
 from collections import Counter
 
 dists: dict[tuple[str, str], int] = dict()
@@ -17,8 +17,8 @@ for f, t in product(order, repeat=2):
 cs = Counter(inp)
 prio_seen = tuple(filter(lambda p: p in cs, prio))
 
-res = sum((cs[n] - 1) * 6 for n in prio_seen) + \
-      dists[('r', prio_seen[0])] + \
-      sum(dists[ft] for ft in pairwise(prio_seen))
-
-print(res)
+print(
+    dists[('r', prio_seen[0])] +
+    sum(dists[ft] for ft in pairwise(prio_seen)) +
+    sum((cs[n] - 1) * 6 for n in prio_seen)
+)

@@ -12,6 +12,7 @@ for f, t in product(order, repeat=2):
     tp = _band.find(t, fp + 1)
     dists[(f, t)] = tp - fp
 
-print(repr(dists), inp)
-
-print(dists[('r', inp[0])] + sum(dists[ft] for ft in pairwise(inp)))
+print(
+    dists[('r', inp[0])] +
+    sum(dists[ft] for ft in pairwise(inp))
+)
