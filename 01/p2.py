@@ -6,4 +6,4 @@ from math import prod
 
 c = Counter(inp)
 
-print(prod(int(n) for n,_ in sorted(c.items(), key=lambda i: i[1])[:3]))
+print(prod(int(n) for n, _ in sorted(c.items(), key=lambda i: i[1])[:3]))
