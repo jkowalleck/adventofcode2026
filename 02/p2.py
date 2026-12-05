@@ -15,9 +15,9 @@ for f, t in product(order, repeat=2):
     dists[(f, t)] = tp - fp
 
 cs = Counter(inp)
-prio_seen = tuple(p for p in prio if p in cs)
+prio_seen = tuple(filter(lambda p: p in cs, prio))
 
-res = sum((cs[n] - 1) * 6 for n in prio if n in cs) + \
+res = sum((cs[n] - 1) * 6 for n in prio_seen) + \
       dists[('r', prio_seen[0])] + \
       sum(dists[ft] for ft in pairwise(prio_seen))
 
