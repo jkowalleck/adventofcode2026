@@ -33,7 +33,7 @@ for i in inp:
         continue
     raise ValueError(f'invalid rule: {i}')
 
-search = 'SHOVEL'
+search = 'X'
 
 while search not in r_at:
     at_len = len(r_at)
