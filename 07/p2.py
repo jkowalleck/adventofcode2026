@@ -1,11 +1,7 @@
-with open('muuh.txt') as i:
-    inp = tuple(l.strip() for l in i.readlines())
+with open('input.txt') as f:
+    inp = tuple(l.strip() for l in f.readlines())
 
 from re import compile as re_compile
-
-"""
-idea: dont solve the needed dependencies ourself, let prolog do the work.
-"""
 
 rule_is_at = re_compile(r'^([A-Z]+) is at ([+-]?\d+),([+-]?\d+)$')
 rule_is_from = re_compile(r'^([A-Z]+) is ([+-]?\d+),([+-]?\d+) from ([A-Z]+)$')
@@ -24,7 +20,6 @@ class bums:
 r_at = dict()
 r_between = set()
 r_from = set()
-t_is = dict()
 
 for i in inp:
     if (m := rule_is_at.match(i)) is not None:
@@ -38,11 +33,10 @@ for i in inp:
         continue
     raise ValueError(f'invalid rule: {i}')
 
-search = 'X'
+search = 'SHOVEL'
 
 while search not in r_at:
     at_len = len(r_at)
-    print(at_len)
 
     r_from_del = set()
     for r_f in r_from:
@@ -85,13 +79,12 @@ while search not in r_at:
     del r_between_del
 
     if at_len == len(r_at):
-        print()
-        with open('tmp/r_at.txt', 'w') as o:
-            print(*(repr(r) for r in r_at.items()), sep='\n', file=o)
-        with open('tmp/r_from.txt', 'w') as o:
-            print(*(repr(r) for r in r_from), sep='\n', file=o)
-        with open('tmp/r_between.txt', 'w') as o:
-            print(*(repr(r) for r in r_between), sep='\n', file=o)
+        with open('tmp/r_at.txt', 'w') as f:
+            print(*(repr(r) for r in r_at.items()), sep='\n', file=f)
+        with open('tmp/r_from.txt', 'w') as f:
+            print(*(repr(r) for r in r_from), sep='\n', file=f)
+        with open('tmp/r_between.txt', 'w') as f:
+            print(*(repr(r) for r in r_between), sep='\n', file=f)
         raise BaseException('nothing new')
 
 print(search, ' at', repr(r_at[search]))
