@@ -7,16 +7,6 @@ rule_is_at = re_compile(r'^([A-Z]+) is at ([+-]?\d+),([+-]?\d+)$')
 rule_is_from = re_compile(r'^([A-Z]+) is ([+-]?\d+),([+-]?\d+) from ([A-Z]+)$')
 rule_is_between = re_compile(r'^([A-Z]+) is between ([A-Z]+) and ([A-Z]+)$')
 
-
-class bums:
-    def __init__(self):
-        self.f = []  # from
-        self.b = []  # between
-
-    def __repr__(self):
-        return f'{{a:{repr(self.a)} f:{repr(self.f)} b:{repr(self.b)}}}'
-
-
 r_at = dict()
 r_between = set()
 r_from = set()

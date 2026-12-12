@@ -2,24 +2,18 @@ with open('input.txt') as f:
     inp = tuple(l.strip() for l in f.readlines())
 
 from re import compile as re_compile
+from collections import defaultdict
 
 rule_is_at = re_compile(r'^([A-Z]+) is at ([+-]?\d+),([+-]?\d+)$')
 rule_is_from = re_compile(r'^([A-Z]+) is ([+-]?\d+),([+-]?\d+) from ([A-Z]+)$')
 rule_is_between = re_compile(r'^([A-Z]+) is between ([A-Z]+) and ([A-Z]+)$')
 
-
-class bums:
-    def __init__(self):
-        self.f = []  # from
-        self.b = []  # between
-
-    def __repr__(self):
-        return f'{{a:{repr(self.a)} f:{repr(self.f)} b:{repr(self.b)}}}'
-
-
 r_at = dict()
 r_between = set()
 r_from = set()
+r_is = defaultdict(set)
+
+
 
 for i in inp:
     if (m := rule_is_at.match(i)) is not None:
@@ -32,6 +26,21 @@ for i in inp:
         r_between.add((m[1], m[2], m[3]))
         continue
     raise ValueError(f'invalid rule: {i}')
+
+dyx_map = defaultdict(set)
+for a, dx, dy, b in r_from:
+    dyx_map[dy/dx].add((a, b))
+for dyx, foo in dyx_map.items():
+    if len(foo) <= 1:
+        continue
+    print('>', repr(foo))
+    for a,b in foo:
+        for bet in r_between:
+            if a in bet:
+                print(a, repr(bet))
+            if b in bet:
+                print(b, repr(bet))
+
 
 search = 'X'
 
@@ -85,6 +94,9 @@ while search not in r_at:
             print(*(repr(r) for r in r_from), sep='\n', file=f)
         with open('tmp/r_between.txt', 'w') as f:
             print(*(repr(r) for r in r_between), sep='\n', file=f)
+        print(len(r_is), repr(r_is))
         raise BaseException('nothing new')
+
+
 
 print(search, ' at', repr(r_at[search]))
