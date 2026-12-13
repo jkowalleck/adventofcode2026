@@ -9,17 +9,12 @@ with open('input.txt') as f:
             net[n].add(c)
             net[c].add(n)
 
-dclo = (2, 1)
-while len(net) >= 21:
-    for cl in dclo:
-        ncs = tuple(ncs for ncs in net.items() if len(ncs[1]) == cl)
-        for n, cs in ncs:
-            del net[n]
-            for c in cs:
-                nc = net[c]
-                nc.remove(n)
-                if len(nc) == 0:
-                    del net[c]
+while len(net) > 1:
+    ncs = tuple(ncs for ncs in net.items() if len(ncs[1]) < 4)
+    for n, cs in ncs:
+        del net[n]
+        for c in cs:
+            net[c].remove(n)
 
-middle = next(n for n,cs in net.items() if len(cs) == 4)
+middle = next(iter(net))
 print(middle)
