@@ -49,9 +49,9 @@ def gfs(ax, ay, bx, by):
 
 
 grid[middle_xy - 1][middle_xy - 1] = gfs(middle_xy - 1 + 1, middle_xy - 1, middle_xy - 1, middle_xy - 1 + 1)
-grid[middle_xy - 1][middle_xy + 1] = gfs(middle_xy - 1,middle_xy + 1, middle_xy - 1,middle_xy + 1)
-grid[middle_xy + 1][middle_xy + 1] = gfs(middle_xy + 1, middle_xy + 1, middle_xy - 1, middle_xy - 1 + 1)
-grid[middle_xy + 1][middle_xy - 1] = gfs(middle_xy - 1 + 1, middle_xy - 1, middle_xy - 1, middle_xy - 1 + 1)
+# grid[middle_xy - 1][middle_xy + 1] = gfs(middle_xy - 1,middle_xy + 1, middle_xy - 1,middle_xy + 1)
+# grid[middle_xy + 1][middle_xy + 1] = gfs(middle_xy + 1, middle_xy + 1, middle_xy - 1, middle_xy - 1 + 1)
+# grid[middle_xy + 1][middle_xy - 1] = gfs(middle_xy - 1 + 1, middle_xy - 1, middle_xy - 1, middle_xy - 1 + 1)
 
 print(*map(repr, grid), sep='\n')
 print('\n\n2026 @ ???')
