@@ -16,7 +16,7 @@ while True:
     band.append(_n := n)
     for c in cs:
         (ccs := net[c]).remove(_n)
-        if len(ccs) < 3:
+        if len(ccs) < 3: # issue: the middle and the one diagonal to it have the same "value"
             n, cs = c, ccs
     if n == _n: break
 
