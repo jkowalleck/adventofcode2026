@@ -1,4 +1,4 @@
-from collections import defaultdict, Counter
+from collections import defaultdict
 from copy import deepcopy
 from math import sqrt
 

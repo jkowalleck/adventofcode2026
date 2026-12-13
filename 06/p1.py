@@ -1,4 +1,4 @@
-from collections import defaultdict, Counter
+from collections import defaultdict
 
 net = defaultdict(set)
 
@@ -16,5 +16,4 @@ while len(net) > 1:
         for c in cs:
             net[c].remove(n)
 
-middle = next(iter(net))
-print(middle)
+print(next(iter(net)))
