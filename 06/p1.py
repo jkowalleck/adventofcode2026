@@ -10,8 +10,7 @@ with open('input.txt') as f:
             net[c].add(n)
 
 while len(net) > 1:
-    ncs = tuple(ncs for ncs in net.items() if len(ncs[1]) < 4)
-    for n, cs in ncs:
+    for n, cs in tuple(ncs for ncs in net.items() if len(ncs[1]) < 4):
         del net[n]
         for c in cs:
             net[c].remove(n)
