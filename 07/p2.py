@@ -78,17 +78,15 @@ for a, pos in tuple(r_at.items()):
 
 search = 'X'
 while search not in r_at:
-    found = set()
+    found: dict[str, T_At] = dict()
 
     for rule in r_from:
         f, t = r_at.get(rule.f), r_at.get(rule.t)
         if t and f: continue  # all known
         if f:
-            r_at[rule.t] = T_At(f.x + rule.dx, f.y + rule.dy)
-            found.add(rule.t)
+            found[rule.t] = T_At(f.x + rule.dx, f.y + rule.dy)
         elif t:
-            r_at[rule.f] = T_At(t.x + rule.dx, t.y + rule.dy)
-            found.add(rule.f)
+            found[rule.f] = T_At(t.x + rule.dx, t.y + rule.dy)
 
     for rule in r_between:
         l, m, r = r_at.get(rule.l), r_at.get(rule.m), r_at.get(rule.r)
@@ -96,25 +94,20 @@ while search not in r_at:
         if known == 3: continue  # all known
         if known < 2: continue  # too much unknown
         if l and r:
-            r_at[rule.m] = T_At((l.x + r.x) // 2, (l.y + r.y) // 2)
-            found.add(rule.m)
+            found[rule.m] = T_At((l.x + r.x) // 2, (l.y + r.y) // 2)
         elif l:
             m: T_At
-            r_at[rule.r] = T_At(2 * m.x - l.x, 2 * m.y - l.y)
-            found.add(rule.r)
+            found[rule.r] = T_At(2 * m.x - l.x, 2 * m.y - l.y)
         elif r:
             m: T_At
-            r_at[rule.l] = T_At(2 * m.x - r.x, 2 * m.y - r.y)
-            found.add(rule.l)
+            found[rule.l] = T_At(2 * m.x - r.x, 2 * m.y - r.y)
 
     if len(found) == 0:
         print('r_at len', len(r_at))
         raise BaseException('nothing new')
 
-    for f in found:
-        f_at = r_at[f]
-        for d in d_is.get(f, ()):
-            if f == d: continue
+    for f, f_at in found.items():
+        for d in d_is.get(f, (f,)):
             r_at[d] = f_at
 
     print(f'found ({len(found)})', repr(found))
