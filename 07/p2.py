@@ -29,19 +29,55 @@ for i in inp:
         continue
     raise ValueError(f'invalid rule: {i}')
 
-# research
-if True:
-    print('researched')
-
 # deducted
 d_is: dict[str, set[str]] = dict()
+
+
+def set_is(a, b):
+    is_a, is_b = d_is.get(a), d_is.get(b)
+    if is_a is is_b:
+        if is_a is not None: return False
+        d_is[a] = d_is[b] = {a, b}
+    elif is_a is None:
+        is_b: set[str]
+        is_b.add(a)
+        d_is[a] = is_b
+    elif is_b is None:
+        is_a: set[str]
+        is_a.add(b)
+        d_is[b] = is_a
+    else:
+        is_a: set[str]
+        is_b: set[str]
+        for c in (common := is_a | is_b):
+            d_is[c] = common
+    return True
+
+
+for b1 in r_between:
+    m1, l1, r1 = b1
+    for b2 in r_between:
+        if b1 == b2: continue  # same
+        m2, l2, r2 = b2
+        if (m1, l1, r1) == (m2, r2, l2): continue  # same in reverse
+        if (l1, r1) in ((l2, r2), (r2, l2)):
+            set_is(m1, m2)
+        elif (l1, m1) == (l2, m2):
+            set_is(r1, r2)
+        elif (r1, m1) == (r2, m2):
+            set_is(l1, l2)
+        elif (l1, m1) == (r2, m2):
+            set_is(r1, l2)
+        elif (r1, m1) == (l2, m2):
+            set_is(l1, r2)
+
 
 search = 'X'
 while search not in r_at:
     found = set()
 
     for rule in r_from:
-        f, t  = r_at.get(rule.f), r_at.get(rule.t)
+        f, t = r_at.get(rule.f), r_at.get(rule.t)
         if t and f: continue  # all known
         if f:
             r_at[rule.t] = T_At(f.x + rule.dx, f.y + rule.dy)
@@ -68,6 +104,7 @@ while search not in r_at:
             found.add(rule.l)
 
     if len(found) == 0:
+        print('r_at len', len(r_at))
         raise BaseException('nothing new')
 
     for f in found:
@@ -75,7 +112,6 @@ while search not in r_at:
         for d in d_is.get(f, ()):
             if f == d: continue
             r_at[d] = f_at
-            found.add(d)
 
     print(f'found ({len(found)})', repr(found))
 
