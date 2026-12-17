@@ -33,26 +33,29 @@ search = 'X'
 while search not in r_at:
     at_len = len(r_at)
 
-    r_from_del = set()
+    done = set()
     for r_f in r_from:
         at_f = r_at.get(r_f.f)
         at_t = r_at.get(r_f.t)
         if at_t and at_f:
-            r_from_del.add(r_f)
+            done.add(r_f)
             continue
         if at_f:
             r_at[r_f.t] = T_At(r_f.t, at_f.x + r_f.dx, at_f.y + r_f.dy)
-            r_from_del.add(r_f)
+            done.add(r_f)
         elif at_t:
             r_at[r_f.f] = T_At(r_f.f, at_t.x + r_f.dx, at_t.y + r_f.dy)
-            r_from_del.add(r_f)
+            done.add(r_f)
+    r_from.difference_update(done)
 
+    done = set()
     for r_b in r_between:
         at_l, at_m, at_r = r_at.get(r_b.l), r_at.get(r_b.m), r_at.get(r_b.r)
-        knwon = (1 if at_l else 0) + (1 if at_m else 0) + (1 if at_r else 0)
-        if knwon == 3:
+        known = (1 if at_l else 0) + (1 if at_m else 0) + (1 if at_r else 0)
+        if known == 3:
+            done.add(r_b)
             continue
-        if knwon < 2:
+        if known < 2:
             continue
         if at_l and at_r:
             r_at[r_b.m] = T_At(r_b.m, (at_l.x + at_r.x) // 2, (at_l.y + at_l.y) // 2)
@@ -62,8 +65,10 @@ while search not in r_at:
         elif at_r:
             at_m: T_At
             r_at[r_b.l] = T_At(r_b.l, 2*at_m.x - at_r.x, 2*at_m.y - at_r.y)
+        done.add(r_b)
+    r_between.difference_update(done)
 
     if at_len == len(r_at):
         raise BaseException('nothing new')
 
-print(search, ' at', repr(r_at[search]))
+print(search, 'at', repr(r_at[search]))
