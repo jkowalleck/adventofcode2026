@@ -31,11 +31,10 @@ for i in inp:
 
 # research
 if True:
-
     print('researched')
 
 # deducted
-d_is: dict[str, set[str]] = dict(set)
+d_is: dict[str, set[str]] = dict()
 
 search = 'X'
 while search not in r_at:
@@ -55,7 +54,7 @@ while search not in r_at:
         l, m, r = r_at.get(rule.l), r_at.get(rule.m), r_at.get(rule.r)
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
         if known == 3: continue  # all known
-        if known < 2: continue  # to much unknown
+        if known < 2: continue  # too much unknown
         if l and r:
             r_at[rule.m] = T_At((l.x + r.x) // 2, (l.y + r.y) // 2)
             found.add(rule.m)
@@ -73,7 +72,7 @@ while search not in r_at:
 
     for f in found:
         f_at = r_at[f]
-        for d in d_is[f]:
+        for d in d_is.get(f, ()):
             if f == d: continue
             r_at[d] = f_at
             found.add(d)
