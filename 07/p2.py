@@ -33,7 +33,7 @@ for i in inp:
 d_is: dict[str, set[str]] = dict()
 
 
-def set_is(a, b):
+def set_is(a: str, b: str) -> bool:
     is_a, is_b = d_is.get(a), d_is.get(b)
     if is_a is is_b:
         if is_a is not None: return False
@@ -71,6 +71,10 @@ for b1 in r_between:
         elif (r1, m1) == (l2, m2):
             set_is(l1, r2)
 
+for a, pos in tuple(r_at.items()):
+    for i in d_is.get(a, ()):
+        if a == i: continue
+        r_at[i] = pos
 
 search = 'X'
 while search not in r_at:
