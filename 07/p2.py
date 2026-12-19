@@ -1,4 +1,7 @@
-with open('input.txt') as f:
+from itertools import chain
+from typing import Iterable
+
+with open('example.txt') as f:
     inp = tuple(l.strip() for l in f.readlines())
 
 from re import compile as re_compile
@@ -13,9 +16,9 @@ T_From = namedtuple('T_From', ['f', 'dx', 'dy', 't'])
 T_Between = namedtuple('T_Between', ['m', 'l', 'r'])
 
 # rules
-r_at: dict[str, T_At] = dict()
-r_from: set[T_From] = set()
-r_between: set[T_Between] = set()
+r_at = dict[str, T_At]()
+r_from = set[T_From]()
+r_between = set[T_Between]()
 
 for i in inp:
     if (m := rule_is_at.match(i)) is not None:
@@ -29,31 +32,55 @@ for i in inp:
         continue
     raise ValueError(f'invalid rule: {i}')
 
-# deducted
-d_is: dict[str, set[str]] = dict()
+Point = namedtuple('Point', ['x', 'y'])
 
 
-def set_is(a: str, b: str) -> bool:
-    is_a, is_b = d_is.get(a), d_is.get(b)
-    if is_a is is_b:
-        if is_a is not None: return False
-        d_is[a] = d_is[b] = {a, b}
-    elif is_a is None:
-        is_b: set[str]
-        is_b.add(a)
-        d_is[a] = is_b
-    elif is_b is None:
-        is_a: set[str]
-        is_a.add(b)
-        d_is[b] = is_a
-    else:
-        is_a: set[str]
-        is_b: set[str]
-        for c in (common := is_a | is_b):
-            d_is[c] = common
-    return True
+class PointCollection:
+
+    def __init__(self, labels: Iterable[str]):
+        self.__l2p = dict[str, Point | None]((l, None) for l in labels)
+        self.__l2s = dict[str, set[str]]((l, {l, }) for l in self.__l2p.keys())
+
+    def __repr__(self) -> str:
+        return f'<PointCollection l2p:{repr(self.__l2p)} l2s:{repr(self.__l2s)} >'
+
+    def set_same(self, a: str, b: str):
+        is_a, is_b = self.__l2s[a], self.__l2s[b]
+        if is_a is is_b: return
+        same = is_a | is_b
+        point = next((p for s in same if (p := self.__l2p[s]) is not None), None)
+        for s in same:
+            self.__l2s[s] = same
+            self.__l2p[s] = point
+
+    def set_point(self, label: str, point: Point):
+        if (o := self.__l2p[label]) is not None and o != point:
+            raise BaseException(f'{label} had a different value already')
+        same = self.__l2s[label] | set(l for l, p in self.__l2p.items() if p == point)
+        for s in same:
+            if (o := self.__l2p[s]) is not None and o != point:
+                raise BaseException(f'{s} had a different value already')
+            self.__l2p[s] = point
+            self.__l2s[s] = same
+
+    def __getitem__(self, label: str) -> Point | None:
+        return self.__l2p[label]
+
+    def __setitem__(self, label: str, point: Point):
+        self.set_point(label, point)
 
 
+points = PointCollection(chain(
+    r_at.keys(),
+    chain.from_iterable((a, b) for a, _, _, b in r_from),
+    chain.from_iterable(r_between),
+))
+
+for l, p in r_at.items():
+    points.set_point(l, p)
+for a, x, y, b in r_from:
+    if x == y == 0:
+        points.set_same(a, b)
 for b1 in r_between:
     m1, l1, r1 = b1
     for b2 in r_between:
@@ -61,55 +88,48 @@ for b1 in r_between:
         m2, l2, r2 = b2
         if (m1, l1, r1) == (m2, r2, l2): continue  # same in reverse
         if (l1, r1) in ((l2, r2), (r2, l2)):
-            set_is(m1, m2)
+            points.set_same(m1, m2)
         elif (l1, m1) == (l2, m2):
-            set_is(r1, r2)
+            points.set_same(r1, r2)
         elif (r1, m1) == (r2, m2):
-            set_is(l1, l2)
+            points.set_same(l1, l2)
         elif (l1, m1) == (r2, m2):
-            set_is(r1, l2)
+            points.set_same(r1, l2)
         elif (r1, m1) == (l2, m2):
-            set_is(l1, r2)
-
-for a, pos in tuple(r_at.items()):
-    for i in d_is.get(a, ()):
-        if a == i: continue
-        r_at[i] = pos
+            points.set_same(l1, r2)
 
 search = 'X'
-while search not in r_at:
-    found: dict[str, T_At] = dict()
+while points[search] is None:
+    found: dict[str, Point] = dict()
 
     for rule in r_from:
-        f, t = r_at.get(rule.f), r_at.get(rule.t)
+        f, t = points[rule.f], points[rule.t]
         if t and f: continue  # all known
         if f:
-            found[rule.t] = T_At(f.x + rule.dx, f.y + rule.dy)
+            found[rule.t] = Point(f.x + rule.dx, f.y + rule.dy)
         elif t:
-            found[rule.f] = T_At(t.x + rule.dx, t.y + rule.dy)
+            found[rule.f] = Point(t.x + rule.dx, t.y + rule.dy)
 
     for rule in r_between:
-        l, m, r = r_at.get(rule.l), r_at.get(rule.m), r_at.get(rule.r)
+        l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
         if known == 3: continue  # all known
         if known < 2: continue  # too much unknown
         if l and r:
-            found[rule.m] = T_At((l.x + r.x) // 2, (l.y + r.y) // 2)
+            found[rule.m] = Point((l.x + r.x) // 2, (l.y + r.y) // 2)
         elif l:
-            m: T_At
-            found[rule.r] = T_At(2 * m.x - l.x, 2 * m.y - l.y)
+            m: Point
+            found[rule.r] = Point(2 * m.x - l.x, 2 * m.y - l.y)
         elif r:
-            m: T_At
-            found[rule.l] = T_At(2 * m.x - r.x, 2 * m.y - r.y)
+            m: Point
+            found[rule.l] = Point(2 * m.x - r.x, 2 * m.y - r.y)
 
     if len(found) == 0:
         print('r_at len', len(r_at))
         raise BaseException('nothing new')
 
-    for f, f_at in found.items():
-        for d in d_is.get(f, (f,)):
-            r_at[d] = f_at
-
     print(f'found ({len(found)})', repr(found))
+    for f, p in found.items():
+        points[f] = p
 
 print(search, 'at', repr(r_at[search]))
