@@ -89,13 +89,13 @@ for b1 in r_between:
         if (m1, l1, r1) == (m2, r2, l2): continue  # same in reverse
         if (l1, r1) in ((l2, r2), (r2, l2)):
             points.set_same(m1, m2)
-        elif (l1, m1) == (l2, m2):
+        if (l1, m1) == (l2, m2):
             points.set_same(r1, r2)
-        elif (r1, m1) == (r2, m2):
+        if (r1, m1) == (r2, m2):
             points.set_same(l1, l2)
-        elif (l1, m1) == (r2, m2):
+        if (l1, m1) == (r2, m2):
             points.set_same(r1, l2)
-        elif (r1, m1) == (l2, m2):
+        if (r1, m1) == (l2, m2):
             points.set_same(l1, r2)
 
 search = 'X'
