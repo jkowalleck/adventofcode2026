@@ -1,7 +1,7 @@
 from itertools import chain
 from typing import Iterable
 
-with open('example.txt') as f:
+with open('input.txt') as f:
     inp = tuple(l.strip() for l in f.readlines())
 
 from re import compile as re_compile
@@ -76,8 +76,8 @@ points = PointCollection(chain(
     chain.from_iterable(r_between),
 ))
 
-for l, p in r_at.items():
-    points.set_point(l, p)
+for l, (x, y) in r_at.items():
+    points.set_point(l, Point(x, y))
 for a, x, y, b in r_from:
     if x == y == 0:
         points.set_same(a, b)
@@ -125,7 +125,7 @@ while points[search] is None:
             found[rule.l] = Point(2 * m.x - r.x, 2 * m.y - r.y)
 
     if len(found) == 0:
-        print('r_at len', len(r_at))
+        print(repr(points))
         raise BaseException('nothing new')
 
     print(f'found ({len(found)})', repr(found))
