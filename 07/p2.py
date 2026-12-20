@@ -1,8 +1,8 @@
 with open('input.txt') as f:
     inp = tuple(l.strip() for l in f.readlines())
 
-from collections import namedtuple
-from itertools import chain, combinations
+from collections import namedtuple, defaultdict
+from itertools import chain, combinations, permutations
 from re import compile as re_compile
 from typing import Iterable
 
@@ -93,6 +93,7 @@ for a, x, y, b in r_from:
 
 search = 'X'
 while points[search] is None:
+    print('> again')
     changed = 0
 
     for rule in r_from:
@@ -102,6 +103,30 @@ while points[search] is None:
             changed += points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
         elif t:
             changed += points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
+
+    dxdys = defaultdict(set)
+    for (p1l, p1p), (p2l, p2p) in permutations((i for i in points._l2p.items() if i[1] is not None), 2):
+        if p1p is p2p: continue
+        dxdys[((p1p.x - p2p.x), (p1p.y - p2p.y))].add((id(points.get_same(p1l)), id(points.get_same(p2l))))
+    for r in r_from:
+        dxdys[(r.dx, r.dy)].add((id(points.get_same(r.f)), id(points.get_same(r.t))))
+        dxdys[(-r.dx, -r.dy)].add((id(points.get_same(r.t)), id(points.get_same(r.f))))
+    dxdy_same = list[tuple[str, str]]()
+    for dxdy, fts in dxdys.items():
+        if len(fts) == 1: continue
+        for (p1f, p1t), (p2f, p2t) in combinations(fts, 2):
+            if p1f == p2f:
+                dxdy_same.append((
+                    next(l for l, s in points._l2s.items() if id(s) == p1t),
+                    next(l for l, s in points._l2s.items() if id(s) == p2t)
+                ))
+            elif p1t == p2t:
+                dxdy_same.append((
+                    next(l for l, s in points._l2s.items() if id(s) == p1f),
+                    next(l for l, s in points._l2s.items() if id(s) == p2f)
+                ))
+    for a, b in dxdy_same:
+        changed += points.set_same(a, b)
 
     for rule1, rule2 in combinations(r_between, 2):
         sl, sm, sr = points.is_same(rule1.l, rule2.l), \
@@ -117,6 +142,11 @@ while points[search] is None:
                 changed += points.set_same(rule1.l, rule2.r)
             elif points.is_same(rule1.l, rule2.r):
                 changed += points.set_same(rule1.r, rule2.l)
+            elif points[rule1.m] is None:
+                for f in r_from:
+                    for pft in ((rule1.l, rule2.l), (rule1.l, rule2.r), (rule1.r, rule2.l), (rule1.r, rule2.r)):
+                        if points.is_same(pft[0], f.f) and points.is_same(pft[1], f.t):
+                            print('! cotcha 1')  # TODO
         elif (sl and sr) or (points.is_same(rule1.l, rule2.r) and points.is_same(rule1.r, rule2.l)):
             changed += points.set_same(rule1.m, rule2.m)
 
@@ -137,9 +167,9 @@ while points[search] is None:
             u: tuple[str, str]
             for ft in r_from:
                 if points.is_same(u[0], ft.f) and points.is_same(u[1], ft.t):
-                    print('> 1')
+                    print('> case 1')  # TODO
                 elif points.is_same(u[0], ft.t) and points.is_same(u[1], ft.f):
-                    print('> 2')
+                    print('> case 2')  # TODO
         elif known == 2:
             if l and r:
                 changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
