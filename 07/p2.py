@@ -127,7 +127,19 @@ while points[search] is None:
             changed += points.set_same(rule.l, rule.m)
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
-        if known == 3: continue # complete
+        if known == 1:
+            if m:
+                u = (rule.l, rule.r)
+            elif l:
+                u = (rule.m, rule.r)
+            elif r:
+                u = (rule.l, rule.m)
+            u: tuple[str, str]
+            for ft in r_from:
+                if points.is_same(u[0], ft.f) and points.is_same(u[1], ft.t):
+                    print('> 1')
+                elif points.is_same(u[0], ft.t) and points.is_same(u[1], ft.f):
+                    print('> 2')
         elif known == 2:
             if l and r:
                 changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
@@ -137,13 +149,6 @@ while points[search] is None:
             elif r:
                 m: Point
                 changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
-        elif known == 1:
-            if m:
-                print('m')
-            elif l:
-                print('l')
-            elif r:
-                print('r')
 
     if not changed:
         print('-' * 20)
