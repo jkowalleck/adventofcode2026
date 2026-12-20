@@ -38,43 +38,43 @@ Point = namedtuple('Point', ['x', 'y'])
 class PointCollection:
 
     def __init__(self, labels: Iterable[str]):
-        self.__l2p = dict[str, Point | None]((l, None) for l in labels)
-        self.__l2s = dict[str, set[str]]((l, {l, }) for l in self.__l2p.keys())
+        self._l2p = dict[str, Point | None]((l, None) for l in labels)
+        self._l2s = dict[str, set[str]]((l, {l, }) for l in self._l2p.keys())
 
     def __repr__(self) -> str:
-        return f'<PointCollection l2p:{repr(self.__l2p)} l2s:{repr(self.__l2s)} >'
+        return f'<PointCollection l2p:{repr(self._l2p)} l2s:{repr(self._l2s)} >'
 
     def get_same(self, label: str) -> set[str]:
-        return self.__l2s[label] - {label, }
+        return self._l2s[label] - {label, }
 
     def is_same(self, a: str, b: str) -> bool:
-        return self.__l2s[a] is self.__l2s[b]
+        return self._l2s[a] is self._l2s[b]
 
     def set_same(self, a: str, b: str) -> bool:
-        is_a, is_b = self.__l2s[a], self.__l2s[b]
+        is_a, is_b = self._l2s[a], self._l2s[b]
         if is_a is is_b: return False
         same = is_a | is_b
-        point = next((p for s in same if (p := self.__l2p[s]) is not None), None)
+        point = next((p for s in same if (p := self._l2p[s]) is not None), None)
         for s in same:
-            self.__l2s[s] = same
-            self.__l2p[s] = point
+            self._l2s[s] = same
+            self._l2p[s] = point
         return True
 
     def set_point(self, label: str, point: Point) -> bool:
-        if (o := self.__l2p[label]) is not None:
+        if (o := self._l2p[label]) is not None:
             if o != point:
                 raise BaseException(f'{label} had a different value already')
             return False
-        same = self.__l2s[label] | set(l for l, p in self.__l2p.items() if p == point)
+        same = self._l2s[label] | set(l for l, p in self._l2p.items() if p == point)
         for s in same:
-            if (o := self.__l2p[s]) is not None and o != point:
+            if (o := self._l2p[s]) is not None and o != point:
                 raise BaseException(f'{s} had a different value already')
-            self.__l2p[s] = point
-            self.__l2s[s] = same
+            self._l2p[s] = point
+            self._l2s[s] = same
         return True
 
     def __getitem__(self, label: str) -> Point | None:
-        return self.__l2p[label]
+        return self._l2p[label]
 
     def __setitem__(self, label: str, point: Point):
         self.set_point(label, point)
@@ -94,50 +94,59 @@ for a, x, y, b in r_from:
 
 search = 'X'
 while points[search] is None:
-    changed = False
+    changed = 0
 
     for rule in r_from:
         f, t = points[rule.f], points[rule.t]
         if t and f: continue  # all known
         if f:
-            changed |= points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
+            changed += points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
         elif t:
-            changed |= points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
+            changed += points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
 
     for rule in r_between:
         for rule2 in r_between:
             if rule2 is rule: continue  # same
-            if points.is_same(rule.m, rule2.m):
-                if points.is_same(rule.l, rule2.l):
-                    changed |= points.set_same(rule.r, rule2.r)
-                elif points.is_same(rule.r, rule2.r):
-                    changed |= points.set_same(rule.l, rule2.l)
+            sl, sm, sr = points.is_same(rule.l, rule2.l), \
+                points.is_same(rule.m, rule2.m), \
+                points.is_same(rule.r, rule2.r)
+            if sl and sm and sr:
+                continue
+            if sm:
+                if sl:
+                    changed += points.set_same(rule.r, rule2.r)
+                elif sr:
+                    changed += points.set_same(rule.l, rule2.l)
                 elif points.is_same(rule.r, rule2.l):
-                    changed |= points.set_same(rule.l, rule2.r)
+                    changed += points.set_same(rule.l, rule2.r)
                 elif points.is_same(rule.l, rule2.r):
-                    changed |= points.set_same(rule.r, rule2.l)
-            elif (points.is_same(rule.l, rule2.l) and points.is_same(rule.r, rule2.r)) or \
+                    changed += points.set_same(rule.r, rule2.l)
+            elif (sl and sr) or \
                     (points.is_same(rule.l, rule2.r) and points.is_same(rule.r, rule2.l)):
-                changed |= points.set_same(rule.m, rule2.m)
+                changed += points.set_same(rule.m, rule2.m)
         if points.is_same(rule.l, rule.r):
-            changed |= points.set_same(rule.l, rule.m)
+            changed += points.set_same(rule.l, rule.m)
         if points.is_same(rule.l, rule.m) or points.is_same(rule.r, rule.m):
-            changed |= points.set_same(rule.l, rule.r)
+            changed += points.set_same(rule.l, rule.r)
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
         if known == 3: continue  # all known
         if known < 2: continue  # too much unknown
         if l and r:
-            changed |= points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
+            changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
         elif l:
             m: Point
-            changed |= points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
+            changed += points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
         elif r:
             m: Point
-            changed |= points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
+            changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
 
     if not changed:
-        print(repr(points))
+        print('known labels', len(points._l2p))
+        print('found', len({l: p for l, p in points._l2p.items() if p}))
+        print('same clusters', len({id(s) for s in points._l2s.values() if len(s) > 1}))
         raise BaseException('nothing new')
+
+    print('changed', changed)
 
 print(search, 'at', repr(r_at[search]))
