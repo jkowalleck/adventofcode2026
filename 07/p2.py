@@ -44,11 +44,11 @@ class PointCollection:
     def __repr__(self) -> str:
         return f'<PointCollection l2p:{repr(self.__l2p)} l2s:{repr(self.__l2s)} >'
 
-    def get_same(self, label:str) -> set[str]:
-        return self.__l2s[label] - {label,}
+    def get_same(self, label: str) -> set[str]:
+        return self.__l2s[label] - {label, }
 
-    def is_same(self, a: str, b:str) -> bool:
-        return self.__l2p[a] is self.__l2p[b]
+    def is_same(self, a: str, b: str) -> bool:
+        return self.__l2s[a] is self.__l2s[b]
 
     def set_same(self, a: str, b: str) -> bool:
         is_a, is_b = self.__l2s[a], self.__l2s[b]
@@ -91,22 +91,6 @@ for l, (x, y) in r_at.items():
 for a, x, y, b in r_from:
     if x == y == 0:
         points.set_same(a, b)
-for b1 in r_between:
-    m1, l1, r1 = b1
-    for b2 in r_between:
-        if b1 == b2: continue  # same
-        m2, l2, r2 = b2
-        if (m1, l1, r1) == (m2, r2, l2): continue  # same in reverse
-        if (l1, r1) in ((l2, r2), (r2, l2)):
-            points.set_same(m1, m2)
-        if (l1, m1) == (l2, m2):
-            points.set_same(r1, r2)
-        if (r1, m1) == (r2, m2):
-            points.set_same(l1, l2)
-        if (l1, m1) == (r2, m2):
-            points.set_same(r1, l2)
-        if (r1, m1) == (l2, m2):
-            points.set_same(l1, r2)
 
 search = 'X'
 while points[search] is None:
@@ -118,9 +102,27 @@ while points[search] is None:
         if f:
             changed |= points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
         elif t:
-            changed |= points.set_point(rule.f, Point(t.x + rule.dx, t.y + rule.dy))
+            changed |= points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
 
     for rule in r_between:
+        for rule2 in r_between:
+            if rule2 is rule: continue  # same
+            if points.is_same(rule.m, rule2.m):
+                if points.is_same(rule.l, rule2.l):
+                    changed |= points.set_same(rule.r, rule2.r)
+                elif points.is_same(rule.r, rule2.r):
+                    changed |= points.set_same(rule.l, rule2.l)
+                elif points.is_same(rule.r, rule2.l):
+                    changed |= points.set_same(rule.l, rule2.r)
+                elif points.is_same(rule.l, rule2.r):
+                    changed |= points.set_same(rule.r, rule2.l)
+            elif (points.is_same(rule.l, rule2.l) and points.is_same(rule.r, rule2.r)) or \
+                    (points.is_same(rule.l, rule2.r) and points.is_same(rule.r, rule2.l)):
+                changed |= points.set_same(rule.m, rule2.m)
+        if points.is_same(rule.l, rule.r):
+            changed |= points.set_same(rule.l, rule.m)
+        if points.is_same(rule.l, rule.m) or points.is_same(rule.r, rule.m):
+            changed |= points.set_same(rule.l, rule.r)
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
         if known == 3: continue  # all known
