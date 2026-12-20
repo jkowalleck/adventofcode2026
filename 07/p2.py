@@ -125,6 +125,16 @@ while points[search] is None:
                     next(l for l, s in points._l2s.items() if id(s) == p1f),
                     next(l for l, s in points._l2s.items() if id(s) == p2f)
                 ))
+            else:
+                # TODO: diagonals meet in the middle
+                # a --- b
+                #   \ /
+                #    c
+                #   / \
+                # d --- e
+                # c i the same for all diags
+                pass
+
     for a, b in dxdy_same:
         changed += points.set_same(a, b)
 
