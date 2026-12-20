@@ -1,11 +1,10 @@
-from itertools import chain, combinations
-from typing import Iterable
-
 with open('input.txt') as f:
     inp = tuple(l.strip() for l in f.readlines())
 
-from re import compile as re_compile
 from collections import namedtuple
+from itertools import chain, combinations
+from re import compile as re_compile
+from typing import Iterable
 
 rule_is_at = re_compile(r'^([A-Z]+) is at ([+-]?\d+),([+-]?\d+)$')
 rule_is_from = re_compile(r'^([A-Z]+) is ([+-]?\d+),([+-]?\d+) from ([A-Z]+)$')
@@ -45,7 +44,7 @@ class PointCollection:
         return f'<PointCollection l2p:{repr(self._l2p)} l2s:{repr(self._l2s)} >'
 
     def get_same(self, label: str) -> set[str]:
-        return self._l2s[label] - {label, }
+        return self._l2s[label]
 
     def is_same(self, a: str, b: str) -> bool:
         return self._l2s[a] is self._l2s[b]
@@ -94,6 +93,7 @@ for a, x, y, b in r_from:
 
 search = 'X'
 while points[search] is None:
+    print('> next round')
     changed = 0
 
     done = []
@@ -108,8 +108,7 @@ while points[search] is None:
         elif t:
             changed += points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
             done.append(rule)
-    for d in done:
-        r_from.remove(d)
+    for d in done: r_from.remove(d)
 
     done = []
     for rule1, rule2 in combinations(r_between, 2):
@@ -135,8 +134,7 @@ while points[search] is None:
         elif (sl and sr) or (points.is_same(rule1.l, rule2.r) and points.is_same(rule1.r, rule2.l)):
             changed += points.set_same(rule1.m, rule2.m)
             done.append(rule2)
-    for d in done:
-        r_between.remove(d)
+    # for d in done: r_between.remove(d)
 
     done = []
     for rule in r_between:
@@ -165,11 +163,32 @@ while points[search] is None:
             m: Point
             changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
             done.append(rule)
-    for d in done:
-        r_between.remove(d)
+    # for d in done: r_between.remove(d)
 
     if not changed:
-        print('-'*20)
+        print('-' * 20)
+
+        lines = [{id(points.get_same(b1)), id(points.get_same(b2)), id(points.get_same(b3))}
+                 for b1, b2, b3 in r_between]
+        print('lines', len(lines))
+        while True:
+            merged = []
+            for l in lines:
+                for m in merged:
+                    if len(m & l) < 2: continue
+                    m.update(l)
+                    break
+                else:
+                    merged.append(l)
+            if len(merged) == len(lines):
+                break
+            lines = merged
+        print('lines', len(lines))
+        for l in lines:
+            if len(l) <= 3: continue
+            print('line', len(l), repr(l))
+
+        print('-' * 20)
         print('known labels', len(points._l2p))
         print('found', len({l: p for l, p in points._l2p.items() if p}))
         print('same clusters', len({id(s) for s in points._l2s.values() if len(s) > 1}))
