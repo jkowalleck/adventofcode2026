@@ -96,78 +96,66 @@ while points[search] is None:
     print('> next round')
     changed = 0
 
-    done = []
     for rule in r_from:
         f, t = points[rule.f], points[rule.t]
-        if t and f:
-            done.append(rule)
-            continue
+        if t and f: continue
         if f:
             changed += points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
-            done.append(rule)
         elif t:
             changed += points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
-            done.append(rule)
-    for d in done: r_from.remove(d)
 
-    done = []
     for rule1, rule2 in combinations(r_between, 2):
         sl, sm, sr = points.is_same(rule1.l, rule2.l), \
             points.is_same(rule1.m, rule2.m), \
             points.is_same(rule1.r, rule2.r)
-        if sl and sm and sr:
-            done.append(rule2)
-            continue
+        if sl and sm and sr: continue
         if sm:
             if sl:
                 changed += points.set_same(rule1.r, rule2.r)
-                done.append(rule2)
             elif sr:
                 changed += points.set_same(rule1.l, rule2.l)
-                done.append(rule2)
             elif points.is_same(rule1.r, rule2.l):
                 changed += points.set_same(rule1.l, rule2.r)
-                done.append(rule2)
             elif points.is_same(rule1.l, rule2.r):
                 changed += points.set_same(rule1.r, rule2.l)
-                done.append(rule2)
         elif (sl and sr) or (points.is_same(rule1.l, rule2.r) and points.is_same(rule1.r, rule2.l)):
             changed += points.set_same(rule1.m, rule2.m)
-            done.append(rule2)
-    # for d in done: r_between.remove(d)
 
-    done = []
     for rule in r_between:
         if points.is_same(rule.l, rule.m) or points.is_same(rule.r, rule.m):
             changed += points.set_same(rule.l, rule.r)
-            done.append(rule)
-            continue
         elif points.is_same(rule.l, rule.r):
             changed += points.set_same(rule.l, rule.m)
-            done.append(rule)
-            continue
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
-        if known == 3:
-            done.append(rule)
-            continue
-        if known < 2: continue  # too much unknown
+        if known == 3:    continue
+        if known < 2:
+            if m:
+                lr = (rule.l, rule.r)
+                for rf in r_from:
+                    dx2 = rf.dx // 2
+                    dy2 = rf.dy // 2
+                    if lr == (rf.f, rf.t):
+                        changed += points.set_point(rf.t, Point(m.x + dx2 , m.y + dy2))
+                    elif lr == (rf.t, rf.f):
+                        changed += points.set_point(rf.f, Point(m.x + dx2 , m.y + dy2))
+            else: continue  # too much unknown
         if l and r:
             changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
-            done.append(rule)
         elif l:
             m: Point
             changed += points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
-            done.append(rule)
         elif r:
             m: Point
             changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
-            done.append(rule)
-    # for d in done: r_between.remove(d)
 
     if not changed:
         print('-' * 20)
+        # research: parallelograms
+        # TODO
 
+        print('-' * 20)
+        # research: lines in chain
         lines = [{id(points.get_same(b1)), id(points.get_same(b2)), id(points.get_same(b3))}
                  for b1, b2, b3 in r_between]
         print('lines', len(lines))
@@ -196,4 +184,4 @@ while points[search] is None:
 
     print('changed', changed)
 
-print(search, 'at', repr(r_at[search]))
+print(search, 'at', repr(points[search]))
