@@ -1,4 +1,4 @@
-from itertools import chain
+from itertools import chain, combinations
 from typing import Iterable
 
 with open('input.txt') as f:
@@ -96,52 +96,80 @@ search = 'X'
 while points[search] is None:
     changed = 0
 
+    done = []
     for rule in r_from:
         f, t = points[rule.f], points[rule.t]
-        if t and f: continue  # all known
+        if t and f:
+            done.append(rule)
+            continue
         if f:
             changed += points.set_point(rule.t, Point(f.x + rule.dx, f.y + rule.dy))
+            done.append(rule)
         elif t:
             changed += points.set_point(rule.f, Point(t.x - rule.dx, t.y - rule.dy))
+            done.append(rule)
+    for d in done:
+        r_from.remove(d)
 
+    done = []
+    for rule1, rule2 in combinations(r_between, 2):
+        sl, sm, sr = points.is_same(rule1.l, rule2.l), \
+            points.is_same(rule1.m, rule2.m), \
+            points.is_same(rule1.r, rule2.r)
+        if sl and sm and sr:
+            done.append(rule2)
+            continue
+        if sm:
+            if sl:
+                changed += points.set_same(rule1.r, rule2.r)
+                done.append(rule2)
+            elif sr:
+                changed += points.set_same(rule1.l, rule2.l)
+                done.append(rule2)
+            elif points.is_same(rule1.r, rule2.l):
+                changed += points.set_same(rule1.l, rule2.r)
+                done.append(rule2)
+            elif points.is_same(rule1.l, rule2.r):
+                changed += points.set_same(rule1.r, rule2.l)
+                done.append(rule2)
+        elif (sl and sr) or (points.is_same(rule1.l, rule2.r) and points.is_same(rule1.r, rule2.l)):
+            changed += points.set_same(rule1.m, rule2.m)
+            done.append(rule2)
+    for d in done:
+        r_between.remove(d)
+
+    done = []
     for rule in r_between:
-        for rule2 in r_between:
-            if rule2 is rule: continue  # same
-            sl, sm, sr = points.is_same(rule.l, rule2.l), \
-                points.is_same(rule.m, rule2.m), \
-                points.is_same(rule.r, rule2.r)
-            if sl and sm and sr:
-                continue
-            if sm:
-                if sl:
-                    changed += points.set_same(rule.r, rule2.r)
-                elif sr:
-                    changed += points.set_same(rule.l, rule2.l)
-                elif points.is_same(rule.r, rule2.l):
-                    changed += points.set_same(rule.l, rule2.r)
-                elif points.is_same(rule.l, rule2.r):
-                    changed += points.set_same(rule.r, rule2.l)
-            elif (sl and sr) or \
-                    (points.is_same(rule.l, rule2.r) and points.is_same(rule.r, rule2.l)):
-                changed += points.set_same(rule.m, rule2.m)
-        if points.is_same(rule.l, rule.r):
-            changed += points.set_same(rule.l, rule.m)
         if points.is_same(rule.l, rule.m) or points.is_same(rule.r, rule.m):
             changed += points.set_same(rule.l, rule.r)
+            done.append(rule)
+            continue
+        elif points.is_same(rule.l, rule.r):
+            changed += points.set_same(rule.l, rule.m)
+            done.append(rule)
+            continue
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
-        if known == 3: continue  # all known
+        if known == 3:
+            done.append(rule)
+            continue
         if known < 2: continue  # too much unknown
         if l and r:
             changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
+            done.append(rule)
         elif l:
             m: Point
             changed += points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
+            done.append(rule)
         elif r:
             m: Point
             changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
+            done.append(rule)
+    for d in done:
+        r_between.remove(d)
 
     if not changed:
+        print('-'*20)
         print('known labels', len(points._l2p))
         print('found', len({l: p for l, p in points._l2p.items() if p}))
         print('same clusters', len({id(s) for s in points._l2s.values() if len(s) > 1}))
