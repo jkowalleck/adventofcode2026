@@ -93,7 +93,6 @@ for a, x, y, b in r_from:
 
 search = 'X'
 while points[search] is None:
-    print('> next round')
     changed = 0
 
     for rule in r_from:
@@ -128,26 +127,23 @@ while points[search] is None:
             changed += points.set_same(rule.l, rule.m)
         l, m, r = points[rule.l], points[rule.m], points[rule.r]
         known = (1 if l else 0) + (1 if m else 0) + (1 if r else 0)
-        if known == 3:    continue
-        if known < 2:
+        if known == 3: continue # complete
+        elif known == 2:
+            if l and r:
+                changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
+            elif l:
+                m: Point
+                changed += points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
+            elif r:
+                m: Point
+                changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
+        elif known == 1:
             if m:
-                lr = (rule.l, rule.r)
-                for rf in r_from:
-                    dx2 = rf.dx // 2
-                    dy2 = rf.dy // 2
-                    if lr == (rf.f, rf.t):
-                        changed += points.set_point(rf.t, Point(m.x + dx2 , m.y + dy2))
-                    elif lr == (rf.t, rf.f):
-                        changed += points.set_point(rf.f, Point(m.x + dx2 , m.y + dy2))
-            else: continue  # too much unknown
-        if l and r:
-            changed += points.set_point(rule.m, Point((l.x + r.x) // 2, (l.y + r.y) // 2))
-        elif l:
-            m: Point
-            changed += points.set_point(rule.r, Point(2 * m.x - l.x, 2 * m.y - l.y))
-        elif r:
-            m: Point
-            changed += points.set_point(rule.l, Point(2 * m.x - r.x, 2 * m.y - r.y))
+                print('m')
+            elif l:
+                print('l')
+            elif r:
+                print('r')
 
     if not changed:
         print('-' * 20)
