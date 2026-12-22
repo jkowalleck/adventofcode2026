@@ -16,5 +16,7 @@ step = 0
 while len(pw) <= pw_start + pw_len:
     step += 1
     pw += pw[step - 1: 2 * step - 1][::-1]
-print(pw)
-print(pw[pw_start-1: pw_start + pw_len -1])
+    print(step, len(pw), pw)
+
+print('-' * 20)
+print(pw[pw_start - 1: pw_start + pw_len - 1])
