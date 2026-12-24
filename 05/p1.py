@@ -5,7 +5,7 @@ with open('input.txt') as f:
 
 from re import compile as re_compile, Pattern
 from abc import ABC, abstractmethod
-from typing import Iterable, TypeVar
+from typing import Iterable, TypeVar, Type
 
 
 class BBase(ABC):
@@ -95,7 +95,7 @@ class B_Bksp(BBase):
         return d // 10
 
 
-_ButtonClasses = (
+_ButtonClasses: tuple[Type[Button], ...] = (
     B_Set,
     B_Mul,
     B_Div,
