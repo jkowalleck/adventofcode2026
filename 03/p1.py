@@ -1,15 +1,12 @@
-from itertools import combinations
-
 with open('input.txt') as f:
     inp = tuple(
         tuple(c for c, t in enumerate(l.rstrip()) if t == '#')
         for l in f.readlines()
     )
 
-print(repr(inp))
+from itertools import combinations
 
 squares = 0
-
 for ln, lt in enumerate(inp):
     for t1, t2 in combinations(lt, 2):
         try:
@@ -18,5 +15,4 @@ for ln, lt in enumerate(inp):
             continue
         if t1 in b and t2 in b:
             squares += 1
-
 print(squares)
