@@ -5,14 +5,14 @@ with open('input.txt') as f:
 
 from re import compile as re_compile, Pattern
 from abc import ABC, abstractmethod
-from typing import Iterable, TypeVar, Type
+from typing import TypeVar, Type
 
 
 class BBase(ABC):
     par: Pattern
 
     @abstractmethod
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str, ...]):
         ...
 
     @abstractmethod
@@ -26,7 +26,7 @@ Button = TypeVar('Button', bound=BBase)
 class B_Set(BBase):
     pat = re_compile(r'^\[(\d+)\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str]):
         self.v = int(ms[0])
 
     def __call__(self, d: int) -> int:
@@ -36,7 +36,7 @@ class B_Set(BBase):
 class B_Mul(BBase):
     pat = re_compile(r'^\[\*(\d+)\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str]):
         self.v = int(ms[0])
 
     def __call__(self, d: int) -> int:
@@ -46,7 +46,7 @@ class B_Mul(BBase):
 class B_Div(BBase):
     pat = re_compile(r'^\[\/(\d+)\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str]):
         self.v = int(ms[0])
 
     def __call__(self, d: int) -> int:
@@ -56,7 +56,7 @@ class B_Div(BBase):
 class B_repl(BBase):
     pat = re_compile(r'^\[(\d)\-\>(\d)\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str, str]):
         self.s = ms[0]
         self.r = ms[1]
 
@@ -67,7 +67,7 @@ class B_repl(BBase):
 class B_Repl(BBase):
     pat = re_compile(r'^\[(\d)\-\>(\d)\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str, str]):
         self.s = ms[0]
         self.r = ms[1]
 
@@ -78,7 +78,7 @@ class B_Repl(BBase):
 class B_Oct(BBase):
     pat = re_compile(r'^\[oct\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str, ...]):
         pass
 
     def __call__(self, d: int) -> int:
@@ -88,7 +88,7 @@ class B_Oct(BBase):
 class B_Bksp(BBase):
     pat = re_compile(r'^\[bksp\]$')
 
-    def __init__(self, ms: Iterable[str]):
+    def __init__(self, ms: tuple[str, ...]):
         pass
 
     def __call__(self, d: int) -> int:
